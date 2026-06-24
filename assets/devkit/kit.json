@@ -1,0 +1,28 @@
+{
+  "kitName": "Dev Kit 01",
+  "pieces": [
+    {
+      "name": "Kick",
+      "midiNote": 36,
+      "layers": [
+        { "file": "kick_soft.wav", "minVel": 0,  "maxVel": 63,  "variantGroup": 0 },
+        { "file": "kick_hard.wav", "minVel": 64, "maxVel": 127, "variantGroup": 1 }
+      ]
+    },
+    {
+      "name": "Snare",
+      "midiNote": 38,
+      "layers": [
+        { "file": "snare_soft.wav", "minVel": 0,  "maxVel": 79,  "variantGroup": 0 },
+        { "file": "snare_hard.wav", "minVel": 80, "maxVel": 127, "variantGroup": 0 }
+      ]
+    },
+    {
+      "name": "ClosedHat",
+      "midiNote": 42,
+      "layers": [
+        { "file": "hat_closed.wav", "minVel": 0, "maxVel": 127, "variantGroup": 0 }
+      ]
+    }
+  ]
+}

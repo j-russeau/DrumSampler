@@ -1,0 +1,1 @@
+This folder needs the WAV files named in kit.json (kick_soft.wav, kick_hard.wav, snare_soft.wav, snare_hard.wav, hat_closed.wav); the user must supply their own samples; do not commit copyrighted or non-redistributable samples; MIDI notes follow General MIDI drum mapping (36 kick, 38 snare, 42 closed hat).

@@ -1,0 +1,6 @@
+// build/, cmake-build-*/, *.user, .DS_Store, and any *.wav
+
+build/
+cmake-build-*/
+*.user
+.DS_Store
