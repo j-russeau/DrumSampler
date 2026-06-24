@@ -1,6 +1,12 @@
-// build/, cmake-build-*/, *.user, .DS_Store, and any *.wav
-
+# Build output
 build/
 cmake-build-*/
+
+# IDE / user files
 *.user
 .DS_Store
+
+# Never commit sample audio
+assets/**/*.wav
+
+.claude/
