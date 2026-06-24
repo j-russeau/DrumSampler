@@ -22,6 +22,10 @@ juce_add_plugin(DrumSampler
     NEEDS_MIDI_INPUT TRUE
     NEEDS_MIDI_OUTPUT FALSE
     EDITOR_WANTS_KEYBOARD_FOCUS FALSE
+    COPY_PLUGIN_AFTER_BUILD TRUE
+    # Install to the per-user VST3 folder so the post-build copy needs no admin
+    # rights (the default machine-wide C:\Program Files\Common Files\VST3 does).
+    VST3_COPY_DIR "$ENV{LOCALAPPDATA}/Programs/Common/VST3"
 )
 
 juce_generate_juce_header(DrumSampler)

@@ -30,8 +30,8 @@ public:
     const juce::String getProgramName (int) override { return {}; }
     void changeProgramName (int, const juce::String&) override {}
 
-    void getStateInformation (juce::MemoryBlock&) override {}
-    void setStateInformation (const void*, int) override {}
+    void getStateInformation (juce::MemoryBlock&) override;
+    void setStateInformation (const void*, int) override;
 
     bool loadKit (const juce::File& folder);
     juce::String getLoadedKitName() const { return loadedKitName; }
@@ -44,7 +44,9 @@ private:
     static constexpr int kMaxVoices = 64;
     std::array<DrumVoice, kMaxVoices> voices;
     double currentSampleRate = 44100.0;
+    juce::uint64 voiceStartCounter = 0; // monotonic stamp source for voice start order
     juce::String loadedKitName;
+    juce::String loadedKitPath;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (DrumSamplerProcessor)
 };  

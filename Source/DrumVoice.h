@@ -26,13 +26,21 @@ public:
     {
         for (auto& group : variants)
         {
-            if (group.empty()) continue;
-            if (velocity >= group.front().minVelocity && velocity <= group.front().maxVelocity)
-            {
-                int idx = roundRobinIndex % (int) group.size();
-                roundRobinIndex = (roundRobinIndex + 1) % (int) group.size();
-                return &group[(size_t) idx];
-            }
+            // Within this group, gather every layer whose velocity range contains
+            // the incoming velocity. Layers in a group may cover different ranges
+            // (e.g. soft/hard) or share one range (true round-robin variants).
+            std::vector<size_t> matches;
+            for (size_t i = 0; i < group.size(); ++i)
+                if (velocity >= group[i].minVelocity && velocity <= group[i].maxVelocity)
+                    matches.push_back (i);
+
+            if (matches.empty()) continue;
+
+            // Round-robin across the matching layers (a single match always
+            // returns itself; multiple matches cycle as before).
+            const int idx = roundRobinIndex % (int) matches.size();
+            roundRobinIndex = (roundRobinIndex + 1) % (int) matches.size();
+            return &group[matches[(size_t) idx]];
         }
         return nullptr;
     }
@@ -46,13 +54,23 @@ private:
 class DrumVoice
 {
 public:
-    void start (const SampleLayer* layer, float gain)
+    void start (const SampleLayer* layer, float gain, juce::uint64 stamp, double hostSampleRate)
     {
         current = layer;
-        playPos = 0;
+        playPos = 0.0;
         active = (layer != nullptr);
         level = gain;
+        startStamp = stamp;
+
+        // Resampling ratio: source samples to advance per output sample.
+        // 1.0 means source and host rates match (no pitch change).
+        playbackRatio = 1.0;
+        if (layer != nullptr && hostSampleRate > 0.0)
+            playbackRatio = layer->sourceSampleRate / hostSampleRate;
     }
+
+    // Monotonic order in which this voice was last started; used for oldest-voice stealing.
+    juce::uint64 getStartStamp() const { return startStamp; }
 
     bool render (juce::AudioBuffer<float>& output, int startSample, int numSamples)
     {
@@ -64,14 +82,22 @@ public:
 
         for (int s = 0; s < numSamples; ++s)
         {
-            if (playPos >= srcLength) { active = false; break; }
+            const int pos0 = (int) playPos;          // floor of the fractional read position
+            if (pos0 >= srcLength) { active = false; break; }
+
+            const float frac = (float) (playPos - (double) pos0);
+            const int pos1   = pos0 + 1;
+
             for (int ch = 0; ch < outChannels; ++ch)
             {
                 const int srcCh = juce::jmin (ch, srcChannels - 1);
-                const float sample = current->buffer.getSample (srcCh, playPos) * level;
+                const float a = current->buffer.getSample (srcCh, pos0);
+                // Linear interpolation; clamp the upper tap to the last available sample.
+                const float b = (pos1 < srcLength) ? current->buffer.getSample (srcCh, pos1) : a;
+                const float sample = (a + frac * (b - a)) * level;
                 output.addSample (ch, startSample + s, sample);
             }
-            ++playPos;
+            playPos += playbackRatio;
         }
         return active;
     }
@@ -80,7 +106,9 @@ public:
 
 private:
     const SampleLayer* current = nullptr;
-    int playPos = 0;
+    double playPos = 0.0;        // fractional read position into the source buffer
+    double playbackRatio = 1.0;  // source samples advanced per output sample
     bool active = false;
     float level = 1.0f;
+    juce::uint64 startStamp = 0;
 };
